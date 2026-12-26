@@ -279,6 +279,8 @@ This project demonstrates how Microsoft Excel and MySQL can be used to analyse e
 
 The interactive dashboard and detailed business analysis report support data-driven decision-making and help identify opportunities to improve employee retention.
 
+The project aims to solve the issue of employee attrition by highlighting practical retention opportunities.
+
 ## 👩‍💻 13. Author
 
 **Shada C.**
