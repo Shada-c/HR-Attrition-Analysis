@@ -96,90 +96,124 @@ The file `Sql/employee_attrition_analysis.sql` contains the SQL queries used to 
 
 ### Key SQL Queries
 
--- Attrition Rate By department
+## SQL Analysis – MySQL
 
-select department,
-count(*) as total_count,
-sum(case when attrition = 'Yes' Then 1
-	else 0 
-    end) as left_count,
-round(100.0 * sum(case when attrition = 'yes' then 1 else 0 end) / count(*) , 2) attrition_percentage
-from HR
-group by department
-Order by attrition_percentage DESC;
+The following key SQL queries were used to analyze employee attrition and identify important business patterns.
 
--- Does salary affect the attrition?
-select
-case when MonthlyIncome < 3000 then 'Low under(3k)'
-	when MonthlyIncome between 3000 and 6000 then 'Mid (3k- 6k)'
-    when MonthlyIncome > 6000 then 'Upper Mid (6k-12k)'
-    else 'High (12k+)'
-    end as Salary_Range,
-    count(*) As total_count,
-sum(case when attrition = 'yes' then 1 else 0 end) as left_count,
-Round(100.0 * sum(case when attrition = 'yes' then 1 else 0 end) / count(*),2) as attrition_percentage
-from hr
-group by salary_range 	 
-order by attrition_percentage DESC;
+### 1. Overall Employee Attrition Rate
 
--- Over time and Attrition - Biggest Factor?
-Select Overtime,
-count(*) as total_count,
-sum(case when attrition = 'Yes' Then 1
-	else 0 
-    end) as left_count,
-round(100.0 * sum(case when attrition = 'yes' then 1 else 0 end) / count(*) , 2) attrition_percentage
-from HR
-group by overtime
-Order by attrition_percentage DESC;
+```sql
+SELECT
+    COUNT(*) AS total_employees,
+    SUM(CASE WHEN Attrition = 'Yes' THEN 1 ELSE 0 END) AS left_company,
+    ROUND(
+        100.0 * SUM(CASE WHEN Attrition = 'Yes' THEN 1 ELSE 0 END) / COUNT(*),
+        2
+    ) AS attrition_rate
+FROM HR;
+```
 
--- Job Statisfication
-select jobsatisfaction,
-case when jobsatisfaction = 1 then 'Low'
-when jobsatisfaction = 2 then 'Medium'
-when jobsatisfaction = 3 then 'High'
-when jobsatisfaction = 4 then 'Very High'
-end AS Statisfication_Label ,
-count(*) as total_count,
-sum(case when attrition = 'Yes' Then 1
-	else 0 
-    end) as left_count,
-round(100.0 * sum(case when attrition = 'yes' then 1 else 0 end) / count(*) , 2) attrition_percentage
-from HR
-group by jobsatisfaction
-Order by attrition_percentage DESC;
+### 2. Attrition Rate by Department
 
--- Work Life Balance Impact 
-select workLifebalance,
-case when workLifebalance = 1 then 'Bad'
-when workLifebalance = 2 then 'Good'
-when workLifebalance = 3 then 'Better'
-when workLifebalance = 4 then 'Best'
-end AS WLB_Label , 
-count(*) as total_count,
-sum(case when attrition = 'Yes' Then 1
-	else 0 
-    end) as left_count,
-round(100.0 * sum(case when attrition = 'yes' then 1 else 0 end) / count(*) , 2) attrition_percentage
-from HR
-group by workLifebalance
-Order by attrition_percentage DESC;
+```sql
+SELECT
+    Department,
+    COUNT(*) AS total_count,
+    SUM(CASE WHEN Attrition = 'Yes' THEN 1 ELSE 0 END) AS left_count,
+    ROUND(
+        100.0 * SUM(CASE WHEN Attrition = 'Yes' THEN 1 ELSE 0 END) / COUNT(*),
+        2
+    ) AS attrition_percentage
+FROM HR
+GROUP BY Department
+ORDER BY attrition_percentage DESC;
+```
 
--- Age Group Analysis
-select 
-case when age < 25 then 'Under 25'
-when age between 25 and 35 then '25-35'
-when age between 35 and 45 then '35-45'
-else 'above 45' end as Age_group,
-count(*) as total_count,
-sum(case when attrition = 'Yes' Then 1
-	else 0 
-    end) as left_count,
-round(100.0 * sum(case when attrition = 'yes' then 1 else 0 end) / count(*) , 2) attrition_percentage,
-Round(avg(monthlyincome),0) as avg_income
-from HR
-group by Age_group
-order by attrition_percentage DESC;
+### 3. Salary and Employee Attrition
+
+```sql
+SELECT
+    CASE
+        WHEN MonthlyIncome < 3000 THEN 'Low (Under 3k)'
+        WHEN MonthlyIncome BETWEEN 3000 AND 6000 THEN 'Mid (3k-6k)'
+        WHEN MonthlyIncome <= 12000 THEN 'Upper Mid (6k-12k)'
+        ELSE 'High (Above 12k)'
+    END AS Salary_Range,
+    COUNT(*) AS total_count,
+    SUM(CASE WHEN Attrition = 'Yes' THEN 1 ELSE 0 END) AS left_count,
+    ROUND(
+        100.0 * SUM(CASE WHEN Attrition = 'Yes' THEN 1 ELSE 0 END) / COUNT(*),
+        2
+    ) AS attrition_percentage
+FROM HR
+GROUP BY Salary_Range
+ORDER BY attrition_percentage DESC;
+```
+
+### 4. Overtime and Employee Attrition
+
+```sql
+SELECT
+    Overtime,
+    COUNT(*) AS total_count,
+    SUM(CASE WHEN Attrition = 'Yes' THEN 1 ELSE 0 END) AS left_count,
+    ROUND(
+        100.0 * SUM(CASE WHEN Attrition = 'Yes' THEN 1 ELSE 0 END) / COUNT(*),
+        2
+    ) AS attrition_percentage
+FROM HR
+GROUP BY Overtime
+ORDER BY attrition_percentage DESC;
+```
+
+### 5. Age Group Analysis
+
+```sql
+SELECT
+    CASE
+        WHEN Age < 25 THEN 'Under 25'
+        WHEN Age BETWEEN 25 AND 34 THEN '25-34'
+        WHEN Age BETWEEN 35 AND 44 THEN '35-44'
+        WHEN Age BETWEEN 45 AND 54 THEN '45-54'
+        ELSE '55+'
+    END AS Age_Group,
+    COUNT(*) AS total_count,
+    SUM(CASE WHEN Attrition = 'Yes' THEN 1 ELSE 0 END) AS left_count,
+    ROUND(
+        100.0 * SUM(CASE WHEN Attrition = 'Yes' THEN 1 ELSE 0 END) / COUNT(*),
+        2
+    ) AS attrition_percentage,
+    ROUND(AVG(MonthlyIncome), 0) AS avg_income
+FROM HR
+GROUP BY Age_Group
+ORDER BY attrition_percentage DESC;
+```
+
+### 6. Attrition Rate by Job Role and Department
+
+```sql
+SELECT
+    JobRole,
+    Department,
+    COUNT(*) AS total_count,
+    SUM(CASE WHEN Attrition = 'Yes' THEN 1 ELSE 0 END) AS left_count,
+    ROUND(
+        100.0 * SUM(CASE WHEN Attrition = 'Yes' THEN 1 ELSE 0 END) / COUNT(*),
+        2
+    ) AS attrition_percentage
+FROM HR
+GROUP BY JobRole, Department
+ORDER BY attrition_percentage DESC;
+```
+
+### SQL Skills Demonstrated
+
+- Aggregate functions: `COUNT()`, `SUM()`, `AVG()`
+- Conditional statements: `CASE WHEN`
+- Data grouping: `GROUP BY`
+- Sorting: `ORDER BY`
+- Percentage calculations using `ROUND()`
+- Data categorization and business analysis
 
 ## 🔍 8. Key Insights
 
