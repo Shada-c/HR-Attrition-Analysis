@@ -92,7 +92,7 @@ The slicers allow users to filter the dashboard and explore attrition patterns a
 
 ## 🧮 7. SQL / MySQL Analysis
 
-The file `Sql/Hr_Attrition.sql` contains the SQL queries used to analyse employee attrition and reproduce key Excel PivotTable results using MySQL.
+The file `Sql/employee_attrition_analysis.sql` contains the SQL queries used to analyse employee attrition and reproduce key Excel PivotTable results using MySQL.
 
 ### Key SQL Queries
 
